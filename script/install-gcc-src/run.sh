@@ -14,7 +14,8 @@ fi
 
 if [ ! -d "src" ]; then
   # Keep timestamps so generated files (e.g. gmp.info) are not rebuilt, which needs makeinfo.
-  cp -r --preserve=timestamps ${MLC_GCC_SRC_REPO_PATH} src
+  # -p (not GNU-only --preserve=timestamps) so BSD cp on macOS works too.
+  cp -Rp "${MLC_GCC_SRC_REPO_PATH}" src
   test $? -eq 0 || exit $?
 fi
 
