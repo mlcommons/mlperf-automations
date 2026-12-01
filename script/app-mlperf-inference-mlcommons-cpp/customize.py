@@ -71,7 +71,11 @@ def preprocess(i):
 
     if '+ CXXFLAGS' not in env:
         env['+ CXXFLAGS'] = []
-    env['+ CXXFLAGS'].append("-std=c++17")
+    if env.get('MLC_MLPERF_BACKEND', '') == 'pytorch':
+        # Recent libtorch headers use C++20 features
+        env['+ CXXFLAGS'].append("-std=c++20")
+    else:
+        env['+ CXXFLAGS'].append("-std=c++17")
 
     # add preprocessor flag like "#define MLC_MODEL_RESNET50"
     env['+ CXXFLAGS'].append('-DMLC_MODEL_' +
