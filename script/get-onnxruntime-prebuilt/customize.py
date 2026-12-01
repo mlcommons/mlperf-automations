@@ -9,33 +9,37 @@ def preprocess(i):
     logger = i['automation'].logger
 
     machine = env.get('MLC_HOST_OS_MACHINE', '')
-    if machine == '':
-        machine = 'x86_64'
-    if machine == 'x86_64':
-        machine = 'x64'
+    if machine in ['', 'x86_64', 'amd64', 'AMD64']:
+        arch = 'x64'
+    elif machine in ['aarch64', 'arm64']:
+        arch = 'arm64'
+    else:
+        return {'return': 1,
+                'error': f'Unsupported host machine for onnxruntime prebuilt: {machine}'}
 
     hostos = env['MLC_HOST_OS_TYPE']
-
-    ext = '.tgz'
-
     if hostos == 'darwin':
         hostos = 'osx'
     elif hostos == 'windows':
         hostos = 'win'
-        ext = '.zip'
 
+    package = 'Microsoft.ML.OnnxRuntime'
     device = env.get('MLC_ONNXRUNTIME_DEVICE', '')
-    if device != '':
-        machine += '-' + device
+    if device == 'gpu':
+        if hostos == 'osx':
+            return {'return': 1,
+                    'error': 'onnxruntime GPU prebuilt is not available for macOS'}
+        package += '.Gpu.Linux' if hostos == 'linux' else '.Gpu.Windows'
 
     version = env['MLC_VERSION']
 
-    FOLDER = 'onnxruntime-{}-{}-{}'.format(hostos, machine, version)
+    FOLDER = 'onnxruntime-{}-{}{}-{}'.format(
+        hostos, arch, '-gpu' if device == 'gpu' else '', version)
 
-    FILENAME = FOLDER + ext
+    FILENAME = FOLDER + '.nupkg'
 
-    URL = 'https://github.com/microsoft/onnxruntime/releases/download/v{}/{}'.format(
-        version, FILENAME)
+    # GitHub release assets for microsoft/onnxruntime are no longer reachable
+    URL = 'https://www.nuget.org/api/v2/package/{}/{}'.format(package, version)
 
     logger.info('')
     logger.info('Downloading from {}'.format(URL))
@@ -44,6 +48,7 @@ def preprocess(i):
     env['FOLDER'] = FOLDER
     env['FILENAME'] = FILENAME
     env['URL'] = URL
+    env['MLC_ONNXRUNTIME_RID'] = '{}-{}'.format(hostos, arch)
 
     return {'return': 0}
 
