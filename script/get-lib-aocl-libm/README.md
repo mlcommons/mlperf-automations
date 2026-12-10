@@ -88,3 +88,4 @@ mlcr get,lib,lib-aocl-libm,aocl-libm,aocl
 - `tag.#` _(# can be substituted dynamically)_
 - `version.5.2.0`
 - `version.5.2.2` (default)
+- `version.6.0.0`
