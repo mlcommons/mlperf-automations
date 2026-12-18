@@ -1,0 +1,19 @@
+# Install: cp mlc-mcp.service ~/.config/systemd/user/ && systemctl --user daemon-reload && systemctl --user enable --now mlc-mcp
+# Survive logout: loginctl enable-linger $USER
+[Unit]
+Description=MLC (mlcflow) MCP server
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/MLC/repos/mlcommons@mlperf-automations/mcp
+# Loopback behind a TLS reverse proxy by default; override in ~/.mlc-mcp/env (MLC_MCP_SERVE_ARGS=...).
+Environment="MLC_MCP_SERVE_ARGS=--host 127.0.0.1 --port 8765"
+EnvironmentFile=-%h/.mlc-mcp/env
+ExecStart=%h/.venvs/mlc-mcp/bin/python mlc_mcp.py serve $MLC_MCP_SERVE_ARGS
+Restart=on-failure
+RestartSec=5
+# Leave launched mlcr/mlcre runs alive when the server restarts.
+KillMode=process
+
+[Install]
+WantedBy=default.target

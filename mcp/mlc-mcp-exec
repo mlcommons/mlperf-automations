@@ -1,0 +1,53 @@
+#!/bin/bash
+# Run by the MLC MCP server (mlc_mcp.py, run-as mode) via sudo as the requesting user; install root-owned in /usr/local/bin.
+#   mlc-mcp-exec check [repo_alias]
+#   mlc-mcp-exec run <run_id> <mlcr|mlcre> [args...]
+#   mlc-mcp-exec kill <pgid>
+set -euo pipefail
+die() { echo "mlc-mcp-exec: $*" >&2; exit 2; }
+
+uid=$(id -u)
+(( uid >= 1000 && uid != 65534 )) || die "refusing to run as uid $uid"
+HOME=$(getent passwd "$(id -un)" | cut -d: -f6)
+[[ -n "$HOME" && -d "$HOME" ]] || die "no home directory"
+USER=$(id -un)
+LOGNAME=$USER
+export HOME USER LOGNAME
+MLC_BIN="$HOME/mlcflow/bin"
+
+check_mlcflow() {
+    [[ -x "$MLC_BIN/mlcr" && -x "$MLC_BIN/mlcre" ]] || die "$USER has no mlcflow at $MLC_BIN on $(hostname) (install: curl -sSL https://raw.githubusercontent.com/mlcommons/mlcflow/refs/heads/main/docs/install/mlcflow_unix_installer.sh | bash -s -- --yes --venv-dir mlcflow)"
+}
+
+check_repo() {
+    local repo=$1
+    [[ -n "$repo" ]] || return 0
+    [[ "$repo" =~ ^[A-Za-z0-9_.@-]{1,100}$ ]] || die "bad repo alias"
+    # repos.json lists paths; owner@name aliases match any checkout dir ending in name.
+    grep -qs -- "${repo#*@}\"" "$HOME/MLC/repos/repos.json" || die "$USER has no $repo MLC repo registered on $(hostname) (mlc pull repo ...)"
+}
+
+case "${1:-}" in
+    check)
+        check_mlcflow
+        check_repo "${2:-}"
+        echo ok ;;
+    run)
+        [[ $# -ge 3 ]] || die "usage: run <run_id> <mlcr|mlcre> [args...]"
+        run_id=$2 tool=$3; shift 3
+        [[ "$run_id" =~ ^[0-9]{8}-[0-9]{6}-[0-9a-f]{6}$ ]] || die "bad run_id"
+        [[ "$tool" == mlcr || "$tool" == mlcre ]] || die "tool must be mlcr or mlcre"
+        check_mlcflow
+        dir="$HOME/.mlc-mcp/runs/$run_id"
+        mkdir -p "$HOME/.mlc-mcp/runs"
+        chmod 700 "$HOME/.mlc-mcp"
+        mkdir -m 700 "$dir"
+        cd "$dir"
+        export PATH="$MLC_BIN:/usr/local/bin:/usr/bin:/bin" VIRTUAL_ENV="$HOME/mlcflow"
+        exec "$MLC_BIN/$tool" "$@" ;;
+    kill)
+        [[ "${2:-}" =~ ^[0-9]+$ ]] || die "usage: kill <pgid>"
+        exec kill -TERM -- "-$2" ;;
+    *)
+        die "usage: check | run <run_id> <mlcr|mlcre> [args...] | kill <pgid>" ;;
+esac
