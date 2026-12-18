@@ -1,4 +1,0 @@
-# Lets the MLC MCP service account start runs as the requesting user (run-as mode). Replace SERVICE_USER and the group.
-# Install: sudo install -m 755 mlc-mcp-exec /usr/local/bin/ && sudo install -m 440 mlc-mcp.sudoers /etc/sudoers.d/mlc-mcp
-Defaults!/usr/local/bin/mlc-mcp-exec !use_pty, !requiretty
-SERVICE_USER ALL=(%users,!root) NOPASSWD: /usr/local/bin/mlc-mcp-exec

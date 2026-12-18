@@ -1,4 +1,0 @@
-mcp>=2.3,<3
-pyyaml
-requests
-uvicorn
