@@ -1,0 +1,94 @@
+alias: app-hpl
+uid: aecbbceaa978e30c
+automation_alias: script
+automation_uid: 5b4e0237da074764
+
+# Metadata
+category: HPC Application
+tags:
+- app
+- hpl
+- hpc
+
+# Cache
+cache: true
+
+# Environment
+default_env: {}
+new_env_keys:
+- MLC_HPL_SRC_PATH
+- MLC_HPL_INSTALL_PATH
+- MLC_HPL_BIN_PATH
+- +PATH
+- +LD_LIBRARY_PATH
+new_state_keys: []
+
+# Dependencies
+deps:
+- tags: detect,cpu
+- env:
+    MLC_GENERIC_SYS_UTIL_IGNORE_MISSING_PACKAGE: true
+  tags: get,generic-sys-util,_build-essential
+- tags: get,generic,sys-util,_libopenmpi-dev
+- tags: get,lib,blas-lapack
+  names:
+  - blas
+prehook_deps: []
+posthook_deps: []
+post_deps: []
+
+# Variations
+variations:
+  version.#:
+    group: version
+    env:
+      MLC_HPL_VERSION: '#'
+  version.2.3:
+    default: true
+    group: version
+    env:
+      MLC_HPL_VERSION: '2.3'
+  gcc:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: gcc
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  aocc:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: aocc
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  llvm:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: llvm
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  amdclang:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: amdclang
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  oneapi:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: oneapi
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+
+# Tests
+tests:
+  run_inputs: []

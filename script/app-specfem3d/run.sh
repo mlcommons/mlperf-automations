@@ -12,10 +12,19 @@ CORES="${MLC_HOST_CPU_TOTAL_PHYSICAL_CORES:-$(nproc)}"
 
 cd "${SRC}"
 
-echo "Configuring SPECFEM3D (serial, no MPI)..."
-./configure --without-mpi FC=gfortran CC=gcc
+# Bundled SCOTCH uses K&R "()" prototypes that GCC 15+ (C23 default) rejects.
+CC="${CC:-gcc} -std=gnu17"
+if [[ "${MLC_SPECFEM3D_SERIAL}" == "yes" ]]; then
+    echo "Configuring SPECFEM3D (serial, no MPI)..."
+    ./configure --without-mpi FC="${FC:-gfortran}" CC="${CC}"
+else
+    echo "Configuring SPECFEM3D (MPI)..."
+    ./configure --with-mpi FC="${FC:-gfortran}" CC="${CC}" MPIFC=mpif90
+fi
 
 echo "Building SPECFEM3D with ${CORES} cores..."
+# decompose_mesh needs bundled SCOTCH headers before the parallel build starts.
+make xscotch
 make -j${CORES}
 
 if [[ ! -x bin/xspecfem3D ]]; then

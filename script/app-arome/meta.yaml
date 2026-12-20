@@ -1,0 +1,85 @@
+alias: app-arome
+uid: defcd2d0164f2c88
+automation_alias: script
+automation_uid: 5b4e0237da074764
+
+# Metadata
+category: HPC Application
+tags:
+- app
+- arome
+- hpc
+
+# Cache
+cache: true
+
+# Environment
+default_env: {}
+new_env_keys:
+- MLC_AROME_SRC_PATH
+- MLC_AROME_INSTALL_PATH
+- MLC_AROME_BIN_PATH
+- +PATH
+- +LD_LIBRARY_PATH
+new_state_keys: []
+
+# Not publicly available: the user supplies a prebuilt tree.
+input_mapping:
+  src: MLC_AROME_SRC_PATH
+input_description:
+  src:
+    desc: Path to a prebuilt AROME (Meteo-France) tree (must contain MASTERODB)
+
+# Dependencies
+deps:
+- tags: detect,cpu
+prehook_deps: []
+posthook_deps: []
+post_deps: []
+
+# Variations
+variations:
+  gcc:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: gcc
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  aocc:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: aocc
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  llvm:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: llvm
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  amdclang:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: amdclang
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  oneapi:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: oneapi
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+
+# Tests
+tests:
+  run_inputs: []

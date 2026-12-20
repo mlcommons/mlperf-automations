@@ -30,6 +30,10 @@ deps:
     MLC_GENERIC_SYS_UTIL_IGNORE_MISSING_PACKAGE: true
   tags: get,generic-sys-util,_build-essential
 - tags: get,generic-sys-util,_gfortran
+# Bundled SCOTCH (xdecompose_mesh) needs yacc/lex.
+- tags: get,generic-sys-util,_bison
+- tags: get,generic-sys-util,_flex
+- tags: get,generic,sys-util,_libopenmpi-dev
 - tags: get,git,repo
   names:
   - specfem3d-repo
@@ -73,6 +77,49 @@ variations:
     group: version
     env:
       MLC_GIT_CHECKOUT_TAG: v4.1.1
+  serial:
+    env:
+      MLC_SPECFEM3D_SERIAL: 'yes'
+  gcc:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: gcc
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  aocc:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: aocc
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  llvm:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: llvm
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  amdclang:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: amdclang
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  oneapi:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: oneapi
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
 
 # Tests
 tests:

@@ -21,6 +21,7 @@ new_env_keys:
 - MLC_NEKTAR_INSTALL_PATH
 - MLC_NEKTAR_BIN_PATH
 - +PATH
+- +LD_LIBRARY_PATH
 new_state_keys: []
 
 # Dependencies
@@ -33,7 +34,13 @@ deps:
 - tags: get,generic-sys-util,_libboost-all-dev
 - tags: get,lib,blas-lapack,_openblas
 - tags: get,lib,fftw3
+- tags: get,generic,sys-util,_libopenmpi-dev
 - tags: get,generic-sys-util,_libtinyxml-dev
+- tags: get,generic-sys-util,_libscotch-dev
+- tags: get,generic-sys-util,_libptscotch-dev
+  skip_if_env:
+    MLC_NEKTAR_SERIAL:
+    - 'yes'
 - tags: get,generic-sys-util,_flex
 - tags: get,generic-sys-util,_bison
 - tags: get,git,repo
@@ -79,6 +86,53 @@ variations:
     group: version
     env:
       MLC_GIT_CHECKOUT_TAG: v5.9.0
+  version.5.4.0:
+    group: version
+    env:
+      MLC_GIT_CHECKOUT_TAG: v5.4.0
+  serial:
+    env:
+      MLC_NEKTAR_SERIAL: 'yes'
+  gcc:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: gcc
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  aocc:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: aocc
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  llvm:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: llvm
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  amdclang:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: amdclang
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  oneapi:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: oneapi
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
 
 # Tests
 tests:
