@@ -19,7 +19,9 @@ if [[ "${MLC_SPECFEM3D_SERIAL}" == "yes" ]]; then
     ./configure --without-mpi FC="${FC:-gfortran}" CC="${CC}"
 else
     echo "Configuring SPECFEM3D (MPI)..."
-    ./configure --with-mpi FC="${FC:-gfortran}" CC="${CC}" MPIFC=mpif90
+    # configure checks mpi.h with plain CC; distro MPI headers are not on the default include path.
+    MPI_INC=$({ mpicc --showme:compile || mpicc -show; } 2>/dev/null | tr ' ' '\n' | sed -n 's/^-I//p' | head -1)
+    ./configure --with-mpi FC="${FC:-gfortran}" CC="${CC}" MPIFC=mpif90 ${MPI_INC:+MPI_INC="${MPI_INC}"}
 fi
 
 echo "Building SPECFEM3D with ${CORES} cores..."
