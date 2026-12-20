@@ -119,6 +119,11 @@ variations:
       MLC_GIT_CHECKOUT: 5.2.2
       MLC_AOCL_BINARY_VERSION: 5.2.0
       MLC_AOCL_BINARY_VERSION_PATH: 5-2
+  version.6.0.0:
+    group: version
+    env:
+      MLC_AOCL_BINARY_VERSION: 6.0.0
+      MLC_AOCL_BINARY_VERSION_PATH: 6-0
   version.5.2.2:
     default: true
     group: version
