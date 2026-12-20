@@ -16,7 +16,11 @@ def postprocess(i):
     if not libs:
         return {'return': 1, 'error': f'Nektar++ artifact not found under {src_path}'}
     bin_dir = os.path.dirname(libs[0])
-    env['MLC_NEKTAR_INSTALL_PATH'] = os.path.join(src_path, 'build')
+    dist = os.path.join(src_path, 'build', 'dist')
+    env['MLC_NEKTAR_INSTALL_PATH'] = dist if os.path.isdir(os.path.join(dist, 'bin')) else os.path.join(src_path, 'build')
+    if os.path.isdir(os.path.join(dist, 'bin')):
+        bin_dir = os.path.join(dist, 'bin')
+        env['+LD_LIBRARY_PATH'] = [os.path.join(dist, 'lib64'), os.path.join(dist, 'lib')]
     env['MLC_NEKTAR_BIN_PATH'] = bin_dir
     env['+PATH'] = [bin_dir]
     return {'return': 0}

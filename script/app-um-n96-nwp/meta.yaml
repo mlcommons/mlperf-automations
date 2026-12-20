@@ -1,0 +1,86 @@
+alias: app-um-n96-nwp
+uid: f2c2b7ddcb314c4c
+automation_alias: script
+automation_uid: 5b4e0237da074764
+
+# Metadata
+category: HPC Application
+tags:
+- app
+- um_n96_nwp
+- um
+- hpc
+
+# Cache
+cache: true
+
+# Environment
+default_env: {}
+new_env_keys:
+- MLC_UM_N96_NWP_SRC_PATH
+- MLC_UM_N96_NWP_INSTALL_PATH
+- MLC_UM_N96_NWP_BIN_PATH
+- +PATH
+- +LD_LIBRARY_PATH
+new_state_keys: []
+
+# Not publicly available: the user supplies a prebuilt tree.
+input_mapping:
+  src: MLC_UM_N96_NWP_SRC_PATH
+input_description:
+  src:
+    desc: Path to a prebuilt Met Office Unified Model (UM_N96_NWP) tree (must contain um-atmos-nwp.exe)
+
+# Dependencies
+deps:
+- tags: detect,cpu
+prehook_deps: []
+posthook_deps: []
+post_deps: []
+
+# Variations
+variations:
+  gcc:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: gcc
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  aocc:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: aocc
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  llvm:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: llvm
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  amdclang:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: amdclang
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  oneapi:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: oneapi
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+
+# Tests
+tests:
+  run_inputs: []
