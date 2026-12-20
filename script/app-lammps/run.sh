@@ -33,6 +33,10 @@ cmake "${SRC}/cmake" \
     -DPKG_OPT=ON \
     -DPKG_REPLICA=ON \
     -DPKG_GRANULAR=ON \
+    -DPKG_KSPACE=ON \
+    -DPKG_MANYBODY=ON \
+    -DPKG_MOLECULE=ON \
+    -DPKG_RIGID=ON \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX="${INSTALL_DIR}"
 

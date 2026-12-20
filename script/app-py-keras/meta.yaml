@@ -1,0 +1,93 @@
+alias: app-py-keras
+uid: bd247defaedc9bc8
+automation_alias: script
+automation_uid: 5b4e0237da074764
+
+# Metadata
+category: HPC Application
+tags:
+- app
+- py-keras
+- keras
+- hpc
+
+# Cache
+cache: true
+
+# Environment
+default_env: {}
+new_env_keys:
+- MLC_PY_KERAS_SRC_PATH
+- MLC_PY_KERAS_INSTALL_PATH
+- MLC_PY_KERAS_BIN_PATH
+- +PATH
+- +LD_LIBRARY_PATH
+new_state_keys: []
+
+# Dependencies
+deps:
+- tags: detect,cpu
+- tags: get,python3
+  names:
+  - python
+  - python3
+- tags: get,generic-sys-util,_numactl
+prehook_deps: []
+posthook_deps: []
+post_deps: []
+
+# Variations
+variations:
+  stock:
+    default: true
+    group: backend
+    env:
+      MLC_PY_KERAS_PIP_PKGS: tensorflow-cpu
+  zentf:
+    group: backend
+    env:
+      MLC_PY_KERAS_PIP_PKGS: tensorflow-cpu zentf
+  gcc:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: gcc
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  aocc:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: aocc
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  llvm:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: llvm
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  amdclang:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: amdclang
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+  oneapi:
+    group: compiler
+    env:
+      MLC_COMPILER_FAMILY: oneapi
+    deps:
+    - tags: get,compiler,paths,amd
+      names:
+      - compiler-paths
+
+# Tests
+tests:
+  run_inputs: []

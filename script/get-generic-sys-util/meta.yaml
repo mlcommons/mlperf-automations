@@ -1502,6 +1502,53 @@ variations:
     state:
       libnetcdf_cplusplus4_dev:
         apt: libnetcdf-c++4-dev
+  libtbb-dev:
+    env:
+      MLC_SYS_UTIL_NAME: libtbb_dev
+    new_env_keys:
+    - MLC_LIBTBB_DEV_VERSION
+    state:
+      libtbb_dev:
+        apt: libtbb-dev
+        dnf: tbb-devel
+        yum: tbb-devel
+  libtiff-dev:
+    env:
+      MLC_SYS_UTIL_NAME: libtiff_dev
+    new_env_keys:
+    - MLC_LIBTIFF_DEV_VERSION
+    state:
+      libtiff_dev:
+        apt: libtiff-dev
+        dnf: libtiff-devel
+        yum: libtiff-devel
+  parallel:
+    env:
+      MLC_SYS_UTIL_NAME: parallel
+      MLC_SYS_UTIL_CHECK_CMD: parallel --version
+    new_env_keys:
+    - MLC_PARALLEL_VERSION
+    state:
+      parallel:
+        apt: parallel
+        dnf: parallel
+        yum: parallel
+  libscotch-dev:
+    env:
+      MLC_SYS_UTIL_NAME: libscotch_dev
+    new_env_keys:
+    - MLC_LIBSCOTCH_DEV_VERSION
+    state:
+      libscotch_dev:
+        apt: libscotch-dev
+  libptscotch-dev:
+    env:
+      MLC_SYS_UTIL_NAME: libptscotch_dev
+    new_env_keys:
+    - MLC_LIBPTSCOTCH_DEV_VERSION
+    state:
+      libptscotch_dev:
+        apt: libptscotch-dev
   libtinyxml-dev:
     env:
       MLC_SYS_UTIL_NAME: libtinyxml_dev

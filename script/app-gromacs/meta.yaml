@@ -64,6 +64,10 @@ variations:
     env:
       MLC_GIT_CHECKOUT_TAG: '#'
     group: version
+  version.2023.1:
+    group: version
+    env:
+      MLC_GIT_CHECKOUT_TAG: v2023.1
   version.2024.5:
     group: version
     env:

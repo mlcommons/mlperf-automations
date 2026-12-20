@@ -90,6 +90,9 @@ if [[ -n "${HDF5_LIB_DIR}" ]]; then
     fi
 fi
 
+# RSL_LITE and the grib code use K&R prototypes that GCC 15+ (C23 default) rejects.
+sed -i -E 's|^(CFLAGS_LOCAL[[:space:]]*=)|\1 -std=gnu17|' configure.wrf
+
 # Add NetCDF Fortran libraries if missing from LIB_EXTERNAL
 # WRF configure sometimes fails to add -lnetcdff -lnetcdf after -lwrfio_nf
 if ! grep -q "\-lnetcdff" configure.wrf; then
