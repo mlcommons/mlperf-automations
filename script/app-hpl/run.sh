@@ -8,7 +8,8 @@ INSTALL="${ROOT}/install-${TAG}"
 CORES="${MLC_HOST_CPU_TOTAL_PHYSICAL_CORES:-$(nproc)}"
 if [[ ! -d "${SRC}" ]]; then
     wget -nv -c "https://www.netlib.org/benchmark/hpl/hpl-${VER}.tar.gz"
-    tar xzf "hpl-${VER}.tar.gz"
+    # Under apptainer fakeroot, tar cannot restore archive owners.
+    tar xzf "hpl-${VER}.tar.gz" --no-same-owner
 fi
 # HPL 2.3's autotools only build in-source; start from a pristine tree per compiler.
 rm -rf "${SRC}-${TAG}" && cp -r "${SRC}" "${SRC}-${TAG}" && cd "${SRC}-${TAG}"
