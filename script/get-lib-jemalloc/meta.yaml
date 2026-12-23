@@ -139,7 +139,7 @@ variations:
 tests:
   run_inputs:
   - variations_list:
-    - branch.dev,lg-page.21,lg-quantum.3
+    - branch.dev,lg-page.12,lg-quantum.3
   - variations_list:
-    - config.'--with-lg-page=21 --with-lg-quantum=3'
+    - config.'--with-lg-page=12 --with-lg-quantum=3'
   - quiet: true
