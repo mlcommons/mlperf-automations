@@ -15,10 +15,9 @@ cd -
 mkdir -p obj
 cd obj
 
-# libjemalloc.so is a shared lib: benchmark flagsets' -no-pie/-fno-pie turn its link into an executable link.
-for v in CFLAGS CXXFLAGS LDFLAGS; do
-    [[ -n "${!v}" ]] && export "$v=$(echo " ${!v} " | sed -E 's/ -(f?no-pie)( |$)/ /g; s/^ +| +$//g')"
-done
+if [[ "${MLC_JEMALLOC_USE_EXTERNAL_FLAGS}" != "yes" ]]; then
+    unset CFLAGS CXXFLAGS FFLAGS FCFLAGS CPPFLAGS LDFLAGS
+fi
 
 echo "${MLC_JEMALLOC_CONFIGURE_COMMAND}"
 ${MLC_JEMALLOC_CONFIGURE_COMMAND}
