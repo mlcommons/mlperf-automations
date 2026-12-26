@@ -15,6 +15,7 @@ new_env_keys:
 - MLC_JEMALLOC_VERSION
 - +LD_LIBRARY_PATH
 - MLC_DEPENDENT_CACHED_PATH
+- MLC_JEMALLOC_USE_EXTERNAL_FLAGS
 new_state_keys: []
 deps:
 - tags: get,git,repo
@@ -97,6 +98,9 @@ variations:
       MLC_JEMALLOC_STATS: true
       +MLC_INSTALL_SUFFIX_TAGS:
       - stats
+  use-external-flags:
+    env:
+      MLC_JEMALLOC_USE_EXTERNAL_FLAGS: 'yes'
   lg-hugepage.#:
     base:
     - custom-config
@@ -135,7 +139,7 @@ variations:
 tests:
   run_inputs:
   - variations_list:
-    - branch.dev,lg-page.21,lg-quantum.3
+    - branch.dev,lg-page.12,lg-quantum.3
   - variations_list:
-    - config.'--with-lg-page=21 --with-lg-quantum=3'
+    - config.'--with-lg-page=12 --with-lg-quantum=3'
   - quiet: true

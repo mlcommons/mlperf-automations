@@ -14,7 +14,7 @@ def preprocess(i):
     if 'MLC_GCC_BIN_WITH_PATH' not in env:
         if env.get('MLC_GCC_DIR_PATH', '') != '':
             gcc_path = env['MLC_GCC_DIR_PATH']
-            if os.path.exists(os.path.join(gcc_path, 'bin', 'gcc')):
+            if os.path.exists(os.path.join(gcc_path, 'bin', file_name_c)):
                 env['MLC_TMP_PATH'] = os.path.join(gcc_path, 'bin')
 
     if env.get('MLC_HOST_OS_FLAVOR', '') == 'rhel':
