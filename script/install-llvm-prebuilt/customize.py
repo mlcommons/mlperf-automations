@@ -14,8 +14,15 @@ def preprocess(i):
 
     recursion_spaces = i['recursion_spaces']
 
+    clang_file_name = "clang.exe" if os_info['platform'] == 'windows' else "clang"
+    if is_true(env.get('MLC_LLVM_PREBUILT_LATEST')) and env.get(
+            'MLC_LLVM_PACKAGE', '').strip() == '':
+        r = _latest_release(os_info, env)
+        if r['return'] > 0:
+            return r
+        env['MLC_VERSION'], env['MLC_LLVM_PACKAGE'] = r['version'], r['package']
+
     need_version = env.get('MLC_VERSION', '')
-    clang_file_name = "clang"
     if need_version == '':
         return {'return': 1,
                 'error': 'internal problem - MLC_VERSION is not defined in env'}
@@ -58,9 +65,12 @@ def preprocess(i):
             package_name = 'clang+llvm-' + need_version + '-' + force_arch + \
                 '-apple-darwin' + force_darwin_version + '.tar.xz'
 
+        elif os_info['platform'] == 'windows' and _major(need_version) >= 18:
+            # Non-interactive archive; the .exe/.msi installers need a GUI.
+            package_name = 'clang+llvm-' + need_version + '-x86_64-pc-windows-msvc.tar.xz'
+
         elif os_info['platform'] == 'windows':
             package_name = 'LLVM-' + need_version + '-win' + host_os_bits + '.exe'
-            clang_file_name = "clang.exe"
 
             logger.info('')
             logger.warning(
@@ -187,6 +197,14 @@ def preprocess(i):
     # 'clang+llvm-12.0.0-x86_64-linux-gnu-ubuntu-20.04.tar.xz' # f['filename']
     filename = r['filename']
 
+    if os_info['platform'] == 'windows' and filename.endswith('.tar.xz'):
+        # Windows has no run.sh step, so unpack here (top-level dir stripped like tar --strip 1).
+        r = _extract_strip_top(filename, os.getcwd())
+        if r['return'] > 0:
+            return r
+        os.remove(filename)
+        filename = ''
+
     env['MLC_LLVM_PACKAGE'] = filename
     env['MLC_LLVM_INSTALLED_PATH'] = os.path.join(os.getcwd(), 'bin')
     env['MLC_LLVM_CLANG_BIN_WITH_PATH'] = os.path.join(
@@ -226,3 +244,57 @@ def postprocess(i):
 #               env['+CPLUS_INCLUDE_PATH'].append(cur_dir_include)
 
     return {'return': 0, 'version': version}
+
+
+def _major(version):
+    try:
+        return int(version.split('.')[0])
+    except ValueError:
+        return 0
+
+
+def _latest_release(os_info, env):
+    """Newest non-prerelease LLVM release that ships a prebuilt archive for this host."""
+    import json
+    import re
+    import urllib.request
+
+    if os_info['platform'] == 'windows':
+        pattern = r'clang\+llvm-(\d+\.\d+\.\d+)-x86_64-pc-windows-msvc\.tar\.xz'
+    elif os_info['platform'] == 'linux':
+        arch = 'ARM64' if env.get('MLC_HOST_OS_MACHINE', '').startswith(('aarch64', 'arm')) else 'X64'
+        pattern = r'LLVM-(\d+\.\d+\.\d+)-Linux-' + arch + r'\.tar\.xz'
+    else:
+        return {'return': 1, 'error': f"_latest is not supported on {os_info['platform']}"}
+
+    url = 'https://api.github.com/repos/llvm/llvm-project/releases?per_page=30'
+    try:
+        req = urllib.request.Request(url, headers={'Accept': 'application/vnd.github+json'})
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            releases = json.load(resp)
+    except Exception as e:
+        return {'return': 1, 'error': f'Cannot list LLVM releases from {url}: {e}'}
+
+    for rel in releases:
+        if rel.get('prerelease') or rel.get('draft'):
+            continue
+        for asset in rel.get('assets', []):
+            m = re.fullmatch(pattern, asset.get('name', ''))
+            if m:
+                return {'return': 0, 'version': m.group(1), 'package': asset['name']}
+    return {'return': 1, 'error': 'No recent LLVM release has a prebuilt archive for this host'}
+
+
+def _extract_strip_top(archive, dest):
+    import tarfile
+
+    with tarfile.open(archive, 'r:xz') as t:
+        members = []
+        for m in t.getmembers():
+            parts = m.name.split('/', 1)
+            if len(parts) < 2 or not parts[1]:
+                continue
+            m.name = parts[1]
+            members.append(m)
+        t.extractall(dest, members=members, filter='data')
+    return {'return': 0}
