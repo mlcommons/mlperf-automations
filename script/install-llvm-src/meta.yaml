@@ -41,6 +41,10 @@ input_mapping:
 deps:
 - tags: detect,os
 - tags: detect,cpu
+- enable_if_env:
+    MLC_HOST_OS_TYPE:
+    - windows
+  tags: get,cl
 - skip_if_env:
     MLC_LLVM_CONDA_ENV:
     - 'yes'
