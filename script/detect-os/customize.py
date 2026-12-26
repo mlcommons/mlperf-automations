@@ -8,6 +8,9 @@ def preprocess(i):
     env = i['env']
     state = i['state']
 
+    # +PATH is a new_env key, so drop the caller's or it gets cached here and replayed into later runs.
+    env.pop('+PATH', None)
+
     os_info = i['os_info']
 
     # Update env variables
@@ -111,9 +114,5 @@ def postprocess(i):
 
     if os.path.exists("/.dockerenv"):
         env['MLC_RUN_INSIDE_DOCKER'] = "yes"
-
-    # +PATH is exported only for Windows sys-utils-min; elsewhere it would cache the caller's PATH.
-    if env.get('MLC_HOST_OS_TYPE', '') != 'windows':
-        env.pop('+PATH', None)
 
     return {'return': 0}
