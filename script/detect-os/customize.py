@@ -112,4 +112,8 @@ def postprocess(i):
     if os.path.exists("/.dockerenv"):
         env['MLC_RUN_INSIDE_DOCKER'] = "yes"
 
+    # +PATH is exported only for Windows sys-utils-min; elsewhere it would cache the caller's PATH.
+    if env.get('MLC_HOST_OS_TYPE', '') != 'windows':
+        env.pop('+PATH', None)
+
     return {'return': 0}
