@@ -8,6 +8,9 @@ def preprocess(i):
     env = i['env']
     state = i['state']
 
+    # +PATH is a new_env key, so drop the caller's or it gets cached here and replayed into later runs.
+    env.pop('+PATH', None)
+
     os_info = i['os_info']
 
     # Update env variables
