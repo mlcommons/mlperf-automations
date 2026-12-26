@@ -36,6 +36,11 @@ post_deps:
 
 # Variations
 variations:
+  latest:
+    # Re-resolve the newest release weekly instead of reusing the first one forever.
+    cache_expiration: 7d
+    env:
+      MLC_LLVM_PREBUILT_LATEST: 'yes'
   version.#: {}
 
 # Versions

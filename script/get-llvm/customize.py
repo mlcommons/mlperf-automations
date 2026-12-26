@@ -18,12 +18,12 @@ def preprocess(i):
 
         if env.get('MLC_LLVM_DIR_PATH', '') != '':
             llvm_path = env['MLC_LLVM_DIR_PATH']
-            if os.path.exists(os.path.join(llvm_path, 'bin', 'clang')):
+            if os.path.exists(os.path.join(llvm_path, 'bin', file_name_c)):
                 env['MLC_TMP_PATH'] = os.path.join(llvm_path, 'bin')
             else:
                 for l in os.listdir(llvm_path):
                     if os.path.exists(os.path.join(
-                            llvm_path, l, 'bin', 'clang')):
+                            llvm_path, l, 'bin', file_name_c)):
                         llvm_path = os.path.join(llvm_path, l)
                         env['MLC_LLVM_DIR_PATH'] = llvm_path
                         env['MLC_TMP_PATH'] = os.path.join(llvm_path, 'bin')

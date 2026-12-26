@@ -8,15 +8,13 @@ import shutil
 def preprocess(i):
 
     os_info = i['os_info']
-
-    if os_info['platform'] == 'windows':
-        return {'return': 1, 'error': 'Windows is not supported in this script yet'}
+    is_windows = os_info['platform'] == 'windows'
 
     env = i['env']
 
-    q = '"' if os_info['platform'] == 'windows' else "'"
+    q = '"' if is_windows else "'"
 
-    clang_file_name = "clang"
+    clang_file_name = "clang.exe" if is_windows else "clang"
 
     if env.get('+MLC_LLVM_CMAKE_OPTIONS', '') != '':
         cmake_options = " ".join(env['+MLC_LLVM_CMAKE_OPTIONS'])
@@ -44,7 +42,7 @@ def preprocess(i):
     if is_true(env.get('MLC_CLEAN')):
         env['MLC_CLEAN_BUILD'] = 'yes'
 
-    if os.path.exists(os.path.join(install_prefix, "bin", "clang")) and is_true(
+    if os.path.exists(os.path.join(install_prefix, "bin", clang_file_name)) and is_true(
             env.get('MLC_LLVM_USE_INSTALLED_DIR')):
         i['run_script_input']['script_name'] = "no-install"  # skip install
     else:
@@ -72,7 +70,7 @@ def preprocess(i):
             llvm_build_type = env['MLC_LLVM_BUILD_TYPE']
 
             targets_to_build = env.get('MLC_LLVM_TARGETS_TO_BUILD')
-            host_platform = env.get('MLC_HOST_PLATFORM_FLAVOR')
+            host_platform = env.get('MLC_HOST_PLATFORM_FLAVOR', '')
             if not targets_to_build:
                 if 'arm64' in host_platform or 'aarch64' in host_platform:
                     targets_to_build = 'AArch64'
@@ -97,12 +95,25 @@ def preprocess(i):
                 compiler_rt_target_triple_string = ""
 
             # Auto-select linker: prefer lld > gold > default
-            if '-DLLVM_USE_LINKER=' not in extra_cmake_options:
+            if not is_windows and '-DLLVM_USE_LINKER=' not in extra_cmake_options:
                 linker = detect_linker()
                 if linker:
                     extra_cmake_options += f" -DLLVM_USE_LINKER={linker}"
 
-            cmake_cmd = f"""cmake {os.path.join(env["MLC_LLVM_SRC_REPO_PATH"], "llvm")} -GNinja -DCMAKE_BUILD_TYPE={llvm_build_type} -DLLVM_ENABLE_PROJECTS={q}{enable_projects}{q} -DLLVM_ENABLE_RUNTIMES={q}{enable_runtimes}{q} -DCMAKE_INSTALL_PREFIX={q}{install_prefix}{q} -DLLVM_ENABLE_RTTI=ON -DLLVM_ENABLE_EH={'OFF' if 'flang' in enable_projects else 'ON'} -DLLVM_INSTALL_UTILS=ON -DLLVM_TARGETS_TO_BUILD={targets_to_build} {cross_compile_options} {target_triple_string} {compiler_rt_target_triple_string} {extra_cmake_options}"""
+            cmake_bin = "cmake"
+            src_dir = os.path.join(env["MLC_LLVM_SRC_REPO_PATH"], "llvm")
+            cmake_install_prefix = install_prefix
+            if is_windows:
+                # Full paths: vcvars64.bat puts other tools ahead of the detected ones in PATH
+                cmake_bin = f'"{env["MLC_CMAKE_BIN_WITH_PATH"]}"'
+                # CMake treats backslashes in cache values as escapes
+                src_dir = src_dir.replace('\\', '/')
+                cmake_install_prefix = install_prefix.replace('\\', '/')
+                if '-DCMAKE_C_COMPILER=' not in extra_cmake_options:
+                    cl = env['MLC_CL_BIN_WITH_PATH'].replace('\\', '/')
+                    extra_cmake_options += f' -DCMAKE_C_COMPILER="{cl}" -DCMAKE_CXX_COMPILER="{cl}"'
+
+            cmake_cmd = f"""{cmake_bin} {src_dir} -GNinja -DCMAKE_BUILD_TYPE={llvm_build_type} -DLLVM_ENABLE_PROJECTS={q}{enable_projects}{q} -DLLVM_ENABLE_RUNTIMES={q}{enable_runtimes}{q} -DCMAKE_INSTALL_PREFIX={q}{cmake_install_prefix}{q} -DLLVM_ENABLE_RTTI=ON -DLLVM_ENABLE_EH={'OFF' if 'flang' in enable_projects else 'ON'} -DLLVM_INSTALL_UTILS=ON -DLLVM_TARGETS_TO_BUILD={targets_to_build} {cross_compile_options} {target_triple_string} {compiler_rt_target_triple_string} {extra_cmake_options}"""
 
             # Append custom C/CXX flags if specified via _custom-flags.#
             # variation

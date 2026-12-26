@@ -25,6 +25,10 @@ else
 fi
 
 echo "Building SPECFEM3D with ${CORES} cores..."
+# -ffpe-trap (added by configure) aborts on FP exceptions that fast-math flagsets can raise.
+if [[ -n "${MLC_COMPILER_FLAGSET}" && "${MLC_COMPILER_FLAGSET}" != "default" ]]; then
+    sed -i -E 's/-ffpe-trap=[a-z,]+//g' Makefile
+fi
 # decompose_mesh needs bundled SCOTCH headers before the parallel build starts.
 make xscotch
 make -j${CORES}
