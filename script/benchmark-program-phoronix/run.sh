@@ -172,7 +172,8 @@ echo "Running benchmark..."
 _bench_preload="${LD_PRELOAD:-}"
 if [ -n "${MLC_ALLOCATOR_PRELOAD:-}" ] && [ -e "${MLC_ALLOCATOR_PRELOAD}" ]; then
   # Preload into the test executable only: preloading the PHP harness itself aborts (double free).
-  export TEST_EXEC_PREPEND="env LD_PRELOAD=${MLC_ALLOCATOR_PRELOAD}${_bench_preload:+:${_bench_preload}}"
+  # No "env" prefix: PTS runs "<prepend> exec ./test", and exec is a shell builtin env cannot run.
+  export TEST_EXEC_PREPEND="LD_PRELOAD=${MLC_ALLOCATOR_PRELOAD}${_bench_preload:+:${_bench_preload}}"
   echo "Allocator: ${MLC_ALLOCATOR_NAME:-custom} (TEST_EXEC_PREPEND=${TEST_EXEC_PREPEND})"
 fi
 if [ "${MLC_PHORONIX_BATCH_MODE}" == "yes" ]; then
