@@ -24,15 +24,10 @@ input_mapping:
   compiler_path: MLC_OPENMPI_COMPILER_PATH
   configure_flags: MLC_OPENMPI_EXTRA_CONFIGURE_FLAGS
   local_compiler_copy: MLC_OPENMPI_LOCAL_COMPILER_COPY
-  slurm_partition: MLC_OPENMPI_SLURM_PARTITION
-  slurm_cpus: MLC_OPENMPI_SLURM_CPUS
-  slurm_time: MLC_OPENMPI_SLURM_TIME
 
 default_env:
   MLC_OPENMPI_CONFIGURE_FLAGS: --with-slurm --with-pmix=internal --with-prrte=internal --with-hwloc=internal --with-libevent=internal --enable-mpi-fortran=all
   MLC_OPENMPI_LOCAL_COMPILER_COPY: 'yes'
-  MLC_OPENMPI_SLURM_CPUS: '64'
-  MLC_OPENMPI_SLURM_TIME: '2:00:00'
 
 new_env_keys:
 - MLC_OPENMPI_*
@@ -45,10 +40,12 @@ deps:
 - tags: detect,cpu
 
 prehook_deps:
-- tags: download,file
+- tags: download-and-extract,file,_extract
   names:
   - openmpi-src
   force_cache: true
+  env:
+    MLC_EXTRACT_FINAL_ENV_NAME: MLC_OPENMPI_SRC_PATH
   update_tags_from_env_with_prefix:
     _url.:
     - MLC_OPENMPI_SRC_URL
