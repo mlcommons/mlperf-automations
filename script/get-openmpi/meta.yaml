@@ -1,0 +1,90 @@
+alias: get-openmpi
+uid: 608ae995647146b5
+automation_alias: script
+automation_uid: 5b4e0237da074764
+
+# Metadata
+name: Build Open MPI from source with a given compiler
+category: Compiler automation
+tags:
+- get
+- openmpi
+- ompi
+- mpi
+- install
+- src
+
+# Cache
+cache: true
+
+input_mapping:
+  cc: MLC_OPENMPI_CC
+  cxx: MLC_OPENMPI_CXX
+  fc: MLC_OPENMPI_FC
+  compiler_path: MLC_OPENMPI_COMPILER_PATH
+  configure_flags: MLC_OPENMPI_EXTRA_CONFIGURE_FLAGS
+  local_compiler_copy: MLC_OPENMPI_LOCAL_COMPILER_COPY
+
+default_env:
+  MLC_OPENMPI_CONFIGURE_FLAGS: --with-slurm --with-pmix=internal --with-prrte=internal --with-hwloc=internal --with-libevent=internal --enable-mpi-fortran=all
+  MLC_OPENMPI_LOCAL_COMPILER_COPY: 'yes'
+
+new_env_keys:
+- MLC_OPENMPI_*
+- +PATH
+- +LD_LIBRARY_PATH
+
+# Dependencies
+deps:
+- tags: detect,os
+- tags: detect,cpu
+
+prehook_deps:
+- tags: download-and-extract,file,_extract
+  names:
+  - openmpi-src
+  force_cache: true
+  env:
+    MLC_EXTRACT_FINAL_ENV_NAME: MLC_OPENMPI_SRC_PATH
+  update_tags_from_env_with_prefix:
+    _url.:
+    - MLC_OPENMPI_SRC_URL
+
+# Variations
+variations:
+  latest:
+    group: version
+    default: true
+    # Re-resolve the newest release monthly instead of reusing the first one forever.
+    cache_expiration: 30d
+    env:
+      MLC_OPENMPI_LATEST: 'yes'
+  version.#:
+    group: version
+    env:
+      MLC_VERSION: '#'
+  # Keys the cache on the exact compiler install.
+  path.#:
+    env:
+      MLC_OPENMPI_COMPILER_PATH: '#'
+  # Fortran modules work across builds of the same compiler major version, so callers that pass the
+  # compiler via --compiler_path can key the cache on the major version instead of the exact path.
+  compiler-major.#:
+    env:
+      MLC_OPENMPI_COMPILER_MAJOR: '#'
+  aocc:
+    group: compiler
+    env:
+      MLC_OPENMPI_COMPILER: aocc
+  new-toolchain:
+    env:
+      MLC_OPENMPI_AOCC_NEW_TOOLCHAIN: 'yes'
+  llvm:
+    group: compiler
+    env:
+      MLC_OPENMPI_COMPILER: llvm
+  gcc:
+    group: compiler
+    default: true
+    env:
+      MLC_OPENMPI_COMPILER: gcc
