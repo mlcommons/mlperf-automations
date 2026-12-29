@@ -114,6 +114,12 @@ def preprocess(i):
             if is_true(env.get('MLC_GENERIC_PYTHON_PIP_UPDATE', '')):
                 extra += ' -U'
 
+            if package_name.lower().startswith('tensorflow'):
+                constraints = os.path.join(
+                    env['MLC_TMP_CURRENT_SCRIPT_PATH'],
+                    'tensorflow', 'constraints.txt')
+                extra += f' -c "{constraints}"'
+
             logger.info(recursion_spaces + '      Extra PIP CMD: ' + extra)
 
             env['MLC_GENERIC_PYTHON_PIP_EXTRA'] = extra
