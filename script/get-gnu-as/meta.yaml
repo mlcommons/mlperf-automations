@@ -1,0 +1,29 @@
+alias: get-gnu-as
+uid: 582d78c652f37b15
+automation_alias: script
+automation_uid: 5b4e0237da074764
+
+# Metadata
+name: Build a current GNU assembler, for GCC builds newer than the distribution's binutils
+category: Detection or installation of tools and artifacts
+tags:
+- get
+- gnu-as
+- binutils
+- src
+
+# Cache
+cache: true
+
+default_env:
+  MLC_GNU_AS_VERSION: '2.45'
+  MLC_GNU_AS_SHA256: c50c0e7f9cb188980e2cc97e4537626b1672441815587f1eab69d2a1bfbef5d2
+
+new_env_keys:
+- MLC_GNU_AS_*
+- +PATH
+
+# Dependencies
+deps:
+- tags: detect,os
+- tags: detect,cpu

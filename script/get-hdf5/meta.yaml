@@ -1,0 +1,37 @@
+alias: get-hdf5
+uid: 96839b00a5b3677b
+automation_alias: script
+automation_uid: 5b4e0237da074764
+
+# Metadata
+name: Build parallel HDF5 (C and Fortran) from source with the current compiler
+category: Detection or installation of tools and artifacts
+tags:
+- get
+- hdf5
+- lib
+- src
+
+# Cache
+cache: true
+
+default_env:
+  MLC_HDF5_VERSION: 1.14.6
+  MLC_HDF5_SHA256: e4defbac30f50d64e1556374aa49e574417c9e72c6b1de7a4ff88c4b1bea6e9b
+
+new_env_keys:
+- MLC_HDF5_*
+- HDF5_ROOT
+- +PATH
+
+# Dependencies
+deps:
+- tags: detect,os
+- tags: detect,cpu
+
+# Variations
+variations:
+  # Keys the cache on the compiler install, whose Fortran module format the library must match.
+  path.#:
+    env:
+      MLC_HDF5_COMPILER_PATH: '#'

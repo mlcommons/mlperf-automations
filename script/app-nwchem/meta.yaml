@@ -49,6 +49,9 @@ deps:
   enable_if_env:
     MLC_HOST_PLATFORM_FLAVOR:
     - x86_64
+  skip_if_env:
+    MLC_BLAS_LAPACK_FORCE_OPENBLAS:
+    - 'yes'
 - tags: get,git,repo
   names:
   - nwchem-repo
@@ -64,7 +67,14 @@ deps:
     - MLC_GIT_REPO_URL
     _tag.:
     - MLC_GIT_CHECKOUT_TAG
-prehook_deps: []
+prehook_deps:
+# AOCL-ScaLAPACK would bring in BLIS next to OpenBLAS.
+- tags: get,lib,scalapack,src
+  names:
+  - scalapack
+  enable_if_env:
+    MLC_BLAS_LAPACK_FORCE_OPENBLAS:
+    - 'yes'
 posthook_deps: []
 post_deps: []
 
@@ -117,6 +127,13 @@ variations:
     - tags: get,compiler,paths,amd
       names:
       - compiler-paths
+    # The distribution's mpi.mod is gfortran's; flang needs its own.
+    - tags: get,openmpi,_aocc
+      names:
+      - openmpi
+      update_tags_from_env_with_prefix:
+        _path.:
+        - MLC_AOCC_LATEST_DIR_PATH
   llvm:
     group: compiler
     env:
@@ -125,6 +142,12 @@ variations:
     - tags: get,compiler,paths,amd
       names:
       - compiler-paths
+    - tags: get,openmpi,_llvm
+      names:
+      - openmpi
+      update_tags_from_env_with_prefix:
+        _path.:
+        - MLC_LLVM_LATEST_DIR_PATH
   amdclang:
     group: compiler
     env:

@@ -21,7 +21,8 @@ cd "${SRC}"
 # CloverLeaf-ref uses Makefile with MPI Fortran
 make clean >/dev/null 2>&1 || true
 # Serial: the Makefile has no .mod dependencies, so parallel builds race on clover_module.mod.
-make COMPILER=${CLV} MPI_COMPILER=mpif90 C_MPI_COMPILER=mpicc -j1
+MPI_BIN="${MLC_OPENMPI_INSTALL_PATH:+${MLC_OPENMPI_INSTALL_PATH}/bin/}"
+make COMPILER=${CLV} MPI_COMPILER=${MPI_BIN}mpif90 C_MPI_COMPILER=${MPI_BIN}mpicc -j1
 
 # Install binary
 mkdir -p "${INSTALL_DIR}/bin"

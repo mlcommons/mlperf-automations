@@ -38,6 +38,11 @@ def postprocess(i):
     env['MLC_NWCHEM_BIN_PATH'] = bin_path
     env['MLC_NWCHEM_INSTALL_PATH'] = src_path
     env['+PATH'] = [bin_path]
+    # The run must use the mpirun and libraries of the MPI it was built with.
+    mpi = env.get('MLC_OPENMPI_INSTALL_PATH', '')
+    if mpi:
+        env['+PATH'].append(os.path.join(mpi, 'bin'))
+        env.setdefault('+LD_LIBRARY_PATH', []).append(os.path.join(mpi, 'lib'))
 
     # Set up .nwchemrc data paths
     data_path = os.path.join(src_path, 'src', 'basis', 'libraries')

@@ -33,5 +33,10 @@ def postprocess(i):
     env['MLC_QE_INSTALL_PATH'] = install_dir
     env['+PATH'] = [bin_dir]
     env['+LD_LIBRARY_PATH'] = [os.path.join(install_dir, 'lib')]
+    # The run must use the mpirun and libraries of the MPI it was built with.
+    mpi = env.get('MLC_OPENMPI_INSTALL_PATH', '')
+    if mpi:
+        env['+PATH'].append(os.path.join(mpi, 'bin'))
+        env['+LD_LIBRARY_PATH'].append(os.path.join(mpi, 'lib'))
 
     return {'return': 0}
