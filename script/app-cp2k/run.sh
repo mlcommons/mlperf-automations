@@ -45,7 +45,8 @@ export CPPFLAGS="-I${MLC_BLAS_INC}"
 export LDFLAGS="-L$(dirname ${MLC_BLAS_LIB})"
 
 # Build toolchain arguments
-TOOLCHAIN_ARGS="--with-openblas=system"
+# These are not enabled in the CP2K build below, and not every compiler can build them.
+TOOLCHAIN_ARGS="--with-openblas=system --with-elpa=no --with-cosma=no --with-sirius=no --with-tblite=no"
 
 # Add compiler-specific toolchain args
 if [[ "${MLC_CP2K_COMPILER}" == "aocc" || "${MLC_CP2K_COMPILER}" == "llvm" ]]; then
@@ -53,10 +54,6 @@ if [[ "${MLC_CP2K_COMPILER}" == "aocc" || "${MLC_CP2K_COMPILER}" == "llvm" ]]; t
     # System OpenMPI Fortran modules are incompatible with AOCC flang;
     # build MPICH from source so MPI Fortran works correctly.
     TOOLCHAIN_ARGS="${TOOLCHAIN_ARGS} --with-openmpi=no --with-mpich=install"
-    # ELPA: classic flang doesn't support -msse4 flag used by ELPA configure
-    # COSMA: cmake_policy compatibility issue with newer cmake
-    # SIRIUS: AOCC clang++ ICE on density/density.cpp (compiler bug)
-    TOOLCHAIN_ARGS="${TOOLCHAIN_ARGS} --with-elpa=no --with-cosma=no --with-sirius=no"
     # DBCSR: classic flang can't build mpi_f08.mod; disable USE_MPI_F08
     # DBCSR: libxsmm .mod files from gfortran are incompatible with classic flang; use blas SMM
     sed -i 's/-DUSE_MPI=ON -DUSE_MPI_F08=ON/-DUSE_MPI=ON -DUSE_MPI_F08=OFF/' \
@@ -76,12 +73,25 @@ if [[ "${MLC_CP2K_COMPILER}" == "aocc" || "${MLC_CP2K_COMPILER}" == "llvm" ]]; t
     echo "MPI_HOME set to: ${MPI_HOME}"
 fi
 
+# DBCSR turns warnings into errors, and newer GCC versions warn about more of its code.
+if [[ "${MLC_CP2K_COMPILER:-gcc}" == "gcc" ]]; then
+    echo 'add_compile_options($<$<COMPILE_LANGUAGE:Fortran>:-w>)' > "${CUR}/no-warnings.cmake"
+    sed -i "s#-DUSE_OPENMP=ON -DWITH_EXAMPLES=NO#& -DCMAKE_PROJECT_INCLUDE=${CUR}/no-warnings.cmake#" \
+        "${TOOLCHAIN_DIR}/scripts/stage9/install_dbcsr.sh"
+fi
+
 # Under apptainer fakeroot, tar cannot restore archive owners.
 export TAR_OPTIONS="--no-same-owner"
 
 echo "Running CP2K toolchain installer..."
 echo "  Args: ${TOOLCHAIN_ARGS}"
-./install_cp2k_toolchain.sh ${TOOLCHAIN_ARGS}
+if ! ./install_cp2k_toolchain.sh ${TOOLCHAIN_ARGS}; then
+    # The toolchain only prints the end of the log, which rarely has the error.
+    FAILED_LOG="$(find build -name '*.log' -printf '%T@ %p\n' | sort -n | tail -1 | cut -d' ' -f2-)"
+    echo "Errors in ${FAILED_LOG}:"
+    grep -nE -B3 -A6 '(error|Error): |undefined reference|\*\*\* \[' "${FAILED_LOG}" | head -80 || true
+    exit 1
+fi
 
 # For AOCC/LLVM: classic flang needs DBCSR internal .mod files (transitive module deps)
 if [[ "${MLC_CP2K_COMPILER}" == "aocc" || "${MLC_CP2K_COMPILER}" == "llvm" ]]; then
@@ -138,10 +148,14 @@ cmake .. \
     ${MPI_CMAKE_OPTS} \
     ${CMAKE_EXTRA_OPTS}
 
+# Only cp2k itself is benchmarked; linking the unit tests with LTO crashes GCC 13.
 echo "Building CP2K with ${CORES} cores..."
-cmake --build . -j${CORES}
+cmake --build . --target cp2k-bin -j${CORES}
 
 echo "Installing CP2K..."
-cmake --install .
+mkdir -p "${INSTALL_DIR}/bin" "${INSTALL_DIR}/lib" "${INSTALL_DIR}/share/cp2k"
+cp bin/cp2k.psmp "${INSTALL_DIR}/bin/"
+find . -name 'libcp2k.so*' -exec cp -P {} "${INSTALL_DIR}/lib/" \;
+cp -r ../data "${INSTALL_DIR}/share/cp2k/"
 
 echo "CP2K built successfully with ${MLC_CP2K_COMPILER:-gcc} compiler."

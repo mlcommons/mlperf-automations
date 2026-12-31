@@ -56,7 +56,14 @@ deps:
 - tags: get,blas
   names:
   - blas
-prehook_deps: []
+prehook_deps:
+# libxs uses instructions that Ubuntu 24.04's assembler does not know.
+- tags: get,gnu-as
+  names:
+  - gnu-as
+  enable_if_env:
+    MLC_HOST_PLATFORM_FLAVOR:
+    - x86_64
 posthook_deps: []
 post_deps: []
 

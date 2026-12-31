@@ -33,7 +33,6 @@ deps:
 - tags: get,cmake
 - tags: get,lib,blas-lapack
 - tags: get,lib,fftw3
-- tags: get,generic,sys-util,_libhdf5-openmpi-dev
 - tags: get,git,repo
   names:
   - qe-repo
@@ -49,7 +48,11 @@ deps:
     - MLC_GIT_REPO_URL
     _tag.:
     - MLC_GIT_CHECKOUT_TAG
-prehook_deps: []
+prehook_deps:
+# The distribution's hdf5.mod only works with its own gfortran.
+- tags: get,hdf5
+  names:
+  - hdf5
 posthook_deps: []
 post_deps: []
 
@@ -106,6 +109,13 @@ variations:
     - tags: get,compiler,paths,amd
       names:
       - compiler-paths
+    # The distribution's mpi.mod is gfortran's; flang needs its own.
+    - tags: get,openmpi,_aocc
+      names:
+      - openmpi
+      update_tags_from_env_with_prefix:
+        _path.:
+        - MLC_AOCC_LATEST_DIR_PATH
   llvm:
     group: compiler
     env:
@@ -114,6 +124,12 @@ variations:
     - tags: get,compiler,paths,amd
       names:
       - compiler-paths
+    - tags: get,openmpi,_llvm
+      names:
+      - openmpi
+      update_tags_from_env_with_prefix:
+        _path.:
+        - MLC_LLVM_LATEST_DIR_PATH
   amdclang:
     group: compiler
     env:

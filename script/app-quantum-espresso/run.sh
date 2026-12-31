@@ -28,13 +28,15 @@ cmake "${SRC}" \
     -DQE_ENABLE_SCALAPACK=OFF \
     -DQE_ENABLE_HDF5=ON \
     ${BLA_VENDOR:+-DBLA_VENDOR="${BLA_VENDOR}"} \
+    ${MLC_OPENMPI_INSTALL_PATH:+-DMPI_HOME="${MLC_OPENMPI_INSTALL_PATH}"} \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX="${INSTALL_DIR}"
 
-echo "Building Quantum ESPRESSO with ${CORES} cores..."
-cmake --build . -j${CORES}
+# Only pw.x is benchmarked, and some other QE tools need REAL(16), which LLVM flang may lack.
+echo "Building Quantum ESPRESSO pw.x with ${CORES} cores..."
+cmake --build . --target qe_pw_exe -j${CORES}
 
-echo "Installing Quantum ESPRESSO..."
-cmake --install .
+mkdir -p "${INSTALL_DIR}/bin"
+cp bin/pw.x "${INSTALL_DIR}/bin/"
 
 echo "Quantum ESPRESSO built successfully."
