@@ -82,6 +82,8 @@ fi
 
 # Under apptainer fakeroot, tar cannot restore archive owners.
 export TAR_OPTIONS="--no-same-owner"
+# Otherwise DBCSR takes its version from CP2K's git tag.
+export GIT_CEILING_DIRECTORIES="${TOOLCHAIN_DIR}/build"
 
 echo "Running CP2K toolchain installer..."
 echo "  Args: ${TOOLCHAIN_ARGS}"
