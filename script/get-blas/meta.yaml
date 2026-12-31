@@ -30,9 +30,13 @@ input_description: {}
 deps:
 - force_env_keys:
   - MLC_GIT_CHECKOUT
+  - MLC_GIT_CHECKOUT_TAG
   names:
   - blas-source-repo
   tags: get,git
+  update_tags_from_env_with_prefix:
+    _tag.:
+    - MLC_GIT_CHECKOUT_TAG
 - tags: detect,cpu
 prehook_deps: []
 posthook_deps: []
@@ -48,11 +52,14 @@ variations:
     group: source
 
 # Versions
-default_version: master
+default_version: 0.3.34
 versions:
   0.3.21:
     env:
-      MLC_GIT_CHECKOUT: v0.3.21
+      MLC_GIT_CHECKOUT_TAG: v0.3.21
+  0.3.34:
+    env:
+      MLC_GIT_CHECKOUT_TAG: v0.3.34
   master:
     env:
       MLC_GIT_CHECKOUT: master

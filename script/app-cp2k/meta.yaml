@@ -47,6 +47,8 @@ deps:
     - MLC_GIT_SHA
     _submodules.:
     - MLC_GIT_SUBMODULES
+    _tag.:
+    - MLC_GIT_CHECKOUT_TAG
 - tags: get,generic-sys-util,_autoconf
 - env:
     MLC_GENERIC_SYS_UTIL_IGNORE_MISSING_PACKAGE: true
@@ -79,11 +81,23 @@ variations:
       MLC_GIT_URL: https://github.com/cp2k/cp2k
     group: version
   branch.#:
+    group: checkout
     env:
       MLC_GIT_CHECKOUT: '#'
   sha.#:
+    group: checkout
     env:
       MLC_GIT_SHA: '#'
+  tag.#:
+    group: checkout
+    env:
+      MLC_GIT_CHECKOUT_TAG: '#'
+  # A moving CP2K would show up as compiler changes in the trends.
+  tag.v2026.2:
+    group: checkout
+    default: true
+    env:
+      MLC_GIT_CHECKOUT_TAG: v2026.2
   version.official:
     base:
     - url.official
