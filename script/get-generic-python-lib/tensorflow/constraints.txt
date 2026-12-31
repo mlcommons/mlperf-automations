@@ -1,0 +1,2 @@
+# import tensorflow fails with numpy 2.6 (seen with tensorflow 2.22.1)
+numpy<2.6
