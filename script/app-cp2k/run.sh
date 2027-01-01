@@ -47,29 +47,29 @@ export LDFLAGS="-L$(dirname ${MLC_BLAS_LIB})"
 # Build toolchain arguments
 # These are not enabled in the CP2K build below, and not every compiler can build them.
 TOOLCHAIN_ARGS="--with-openblas=system --with-elpa=no --with-cosma=no --with-sirius=no --with-tblite=no"
+# libxs crashes AOCC's flang and LLVM's flang rejects it, so no compiler gets its faster matrix kernels.
+TOOLCHAIN_ARGS="${TOOLCHAIN_ARGS} --with-libxs=no"
 
 # Add compiler-specific toolchain args
 if [[ "${MLC_CP2K_COMPILER}" == "aocc" || "${MLC_CP2K_COMPILER}" == "llvm" ]]; then
     TOOLCHAIN_ARGS="${TOOLCHAIN_ARGS} --with-amd"
-    # System OpenMPI Fortran modules are incompatible with AOCC flang;
-    # build MPICH from source so MPI Fortran works correctly.
-    TOOLCHAIN_ARGS="${TOOLCHAIN_ARGS} --with-openmpi=no --with-mpich=install"
+    # Same Open MPI as the other apps, built with this compiler.
+    TOOLCHAIN_ARGS="${TOOLCHAIN_ARGS} --with-mpich=no --with-openmpi=${MLC_OPENMPI_INSTALL_PATH}"
     # DBCSR: classic flang can't build mpi_f08.mod; disable USE_MPI_F08
-    # DBCSR: libxsmm .mod files from gfortran are incompatible with classic flang; use blas SMM
     sed -i 's/-DUSE_MPI=ON -DUSE_MPI_F08=ON/-DUSE_MPI=ON -DUSE_MPI_F08=OFF/' \
         "${TOOLCHAIN_DIR}/scripts/stage9/install_dbcsr.sh"
-    sed -i 's/-DUSE_SMM=libxsmm/-DUSE_SMM=blas/' \
+    # CP2K does not use DBCSR's C API, which LLVM's flang rejects.
+    sed -i 's/-DWITH_EXAMPLES=NO/-DWITH_EXAMPLES=NO -DWITH_C_API=OFF/' \
         "${TOOLCHAIN_DIR}/scripts/stage9/install_dbcsr.sh"
 elif [[ "${MLC_CP2K_COMPILER}" == "oneapi" ]]; then
     TOOLCHAIN_ARGS="${TOOLCHAIN_ARGS} --with-intel"
 fi
 
-# For AOCC/LLVM: set MPI_HOME so cmake FindMPI finds MPICH (built by toolchain)
-# instead of system OpenMPI whose Fortran modules are incompatible with flang
+# For AOCC/LLVM: set MPI_HOME so cmake FindMPI finds the matching Open MPI
+# instead of the system one whose Fortran modules are incompatible with flang
 if [[ "${MLC_CP2K_COMPILER}" == "aocc" || "${MLC_CP2K_COMPILER}" == "llvm" ]]; then
-    MPICH_DIR="${TOOLCHAIN_DIR}/install/mpich-5.0.1"
-    export MPI_HOME="${MPICH_DIR}"
-    export PATH="${MPICH_DIR}/bin:${PATH}"
+    export MPI_HOME="${MLC_OPENMPI_INSTALL_PATH}"
+    export PATH="${MPI_HOME}/bin:${PATH}"
     echo "MPI_HOME set to: ${MPI_HOME}"
 fi
 
@@ -97,8 +97,8 @@ fi
 
 # For AOCC/LLVM: classic flang needs DBCSR internal .mod files (transitive module deps)
 if [[ "${MLC_CP2K_COMPILER}" == "aocc" || "${MLC_CP2K_COMPILER}" == "llvm" ]]; then
-    DBCSR_BUILD_DIR="${TOOLCHAIN_DIR}/build/dbcsr-2.9.1/build-cpu/src"
-    DBCSR_INSTALL_INC="${TOOLCHAIN_DIR}/install/dbcsr-2.9.1/include"
+    DBCSR_BUILD_DIR="$(ls -d "${TOOLCHAIN_DIR}"/build/dbcsr-*/build-cpu/src | head -1)"
+    DBCSR_INSTALL_INC="$(ls -d "${TOOLCHAIN_DIR}"/install/dbcsr-*/include | head -1)"
     if [ -d "${DBCSR_BUILD_DIR}" ] && [ -d "${DBCSR_INSTALL_INC}" ]; then
         echo "Copying DBCSR internal .mod files for classic flang compatibility..."
         cp -n "${DBCSR_BUILD_DIR}"/*.mod "${DBCSR_INSTALL_INC}/" 2>/dev/null || true
@@ -123,17 +123,14 @@ mkdir -p build
 cd build
 
 # Build cmake options based on compiler
-CMAKE_EXTRA_OPTS=""
+CMAKE_EXTRA_OPTS=()
 if [[ "${MLC_CP2K_COMPILER}" == "aocc" || "${MLC_CP2K_COMPILER}" == "llvm" ]]; then
-    CMAKE_EXTRA_OPTS="-DCP2K_USE_ELPA=OFF -DCP2K_USE_COSMA=OFF -DCP2K_USE_SIRIUS=OFF"
-    # Classic flang needs explicit free-form flag; CP2K cmake doesn't recognize it
-    CMAKE_EXTRA_OPTS="${CMAKE_EXTRA_OPTS} -DCMAKE_Fortran_FLAGS=-ffree-form"
-fi
-
-# Set MPI cmake options
-MPI_CMAKE_OPTS=""
-if [[ "" == "aocc" || "" == "llvm" ]]; then
-    MPI_CMAKE_OPTS="-DMPI_HOME=${MPICH_DIR} -DCMAKE_PREFIX_PATH=${MPICH_DIR}"
+    CMAKE_EXTRA_OPTS=(-DCP2K_USE_ELPA=OFF -DCP2K_USE_COSMA=OFF -DCP2K_USE_SIRIUS=OFF)
+    # Classic flang needs explicit free-form flag; CP2K cmake doesn't recognize it. CMake adds no -fPIC for LLVM's flang.
+    CP2K_FFLAGS="${FFLAGS} -ffree-form -fPIC"
+    # LLVM's flang rejects the default initialisers that this CP2K switch leaves out.
+    if [[ "${MLC_CP2K_COMPILER}" == "llvm" ]]; then CP2K_FFLAGS="${CP2K_FFLAGS} -DFTN_NO_DEFAULT_INIT"; fi
+    CMAKE_EXTRA_OPTS+=("-DCMAKE_Fortran_FLAGS=${CP2K_FFLAGS}")
 fi
 
 echo "Configuring CP2K with CMake..."
@@ -147,8 +144,7 @@ cmake .. \
     -DCP2K_USE_LIBXC=ON \
     -DCP2K_USE_LIBXSMM=ON \
     -DCP2K_USE_MPI=ON \
-    ${MPI_CMAKE_OPTS} \
-    ${CMAKE_EXTRA_OPTS}
+    "${CMAKE_EXTRA_OPTS[@]}"
 
 # Only cp2k itself is benchmarked; linking the unit tests with LTO crashes GCC 13.
 echo "Building CP2K with ${CORES} cores..."

@@ -114,6 +114,13 @@ variations:
       update_tags_from_env_with_prefix:
         _path.:
         - MLC_AOCC_DIR_PATH
+    # The distribution's MPI Fortran modules are gfortran's; flang needs its own.
+    - tags: get,openmpi,_aocc
+      names:
+      - openmpi
+      update_tags_from_env_with_prefix:
+        _path.:
+        - MLC_AOCC_DIR_PATH
   gcc:
     group: compiler
     default: true
@@ -134,6 +141,12 @@ variations:
     - tags: get,llvm
       names:
       - llvm
+      update_tags_from_env_with_prefix:
+        _path.:
+        - MLC_LLVM_DIR_PATH
+    - tags: get,openmpi,_llvm
+      names:
+      - openmpi
       update_tags_from_env_with_prefix:
         _path.:
         - MLC_LLVM_DIR_PATH
