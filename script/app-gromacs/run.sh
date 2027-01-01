@@ -21,6 +21,9 @@ echo "Build directory: ${BUILD_DIR}"
 mkdir -p "${BUILD_DIR}"
 cd "${BUILD_DIR}"
 
+# GROMACS 2023 uses uint64_t without including <cstdint>, which GCC 17 rejects.
+export CXXFLAGS="${CXXFLAGS} -include cstdint"
+
 cmake "${SRC}" \
     -DBLA_VENDOR=OpenBLAS \
     -DGMX_MPI=ON \
