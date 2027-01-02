@@ -126,8 +126,11 @@ cd build
 CMAKE_EXTRA_OPTS=()
 if [[ "${MLC_CP2K_COMPILER}" == "aocc" || "${MLC_CP2K_COMPILER}" == "llvm" ]]; then
     CMAKE_EXTRA_OPTS=(-DCP2K_USE_ELPA=OFF -DCP2K_USE_COSMA=OFF -DCP2K_USE_SIRIUS=OFF)
+    # CP2K tunes for the build machine only with GNU and Intel compilers; flag-set flags come later and win.
+    NATIVE_FLAGS="-O3 -march=native"
+    export CFLAGS="${NATIVE_FLAGS} ${CFLAGS}" CXXFLAGS="${NATIVE_FLAGS} ${CXXFLAGS}"
     # Classic flang needs explicit free-form flag; CP2K cmake doesn't recognize it. CMake adds no -fPIC for LLVM's flang.
-    CP2K_FFLAGS="${FFLAGS} -ffree-form -fPIC"
+    CP2K_FFLAGS="${NATIVE_FLAGS} ${FFLAGS} -ffree-form -fPIC"
     # LLVM's flang rejects the default initialisers that this CP2K switch leaves out.
     if [[ "${MLC_CP2K_COMPILER}" == "llvm" ]]; then CP2K_FFLAGS="${CP2K_FFLAGS} -DFTN_NO_DEFAULT_INIT"; fi
     CMAKE_EXTRA_OPTS+=("-DCMAKE_Fortran_FLAGS=${CP2K_FFLAGS}")
